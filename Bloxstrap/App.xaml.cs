@@ -99,6 +99,13 @@ namespace Bloxstrap
         {
             e.Handled = true;
 
+            // taskbar replacements (e.g. RetroBar) don't implement ITaskbarList, so WPF's TaskbarItemInfo throws; progress is cosmetic
+            if (e.Exception is NotImplementedException && e.Exception.StackTrace?.Contains("ITaskbarList") == true)
+            {
+                Logger.WriteLine("App::GlobalExceptionHandler", "Taskbar progress is unsupported by the current shell, ignoring");
+                return;
+            }
+
             Logger.WriteLine("App::GlobalExceptionHandler", "An exception occurred");
 
             FinalizeExceptionHandling(e.Exception);
