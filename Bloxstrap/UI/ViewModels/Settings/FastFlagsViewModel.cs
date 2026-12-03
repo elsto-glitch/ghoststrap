@@ -38,6 +38,18 @@ namespace Bloxstrap.UI.ViewModels.Settings
             set => App.FastFlags.SetPreset("Rendering.MSAA", MSAALevels[value]);
         }
 
+        public IEnumerable<string> RetroLevels => RetroPresets.Names;
+
+        public string SelectedRetroLevel
+        {
+            get => RetroPresets.Current;
+            set
+            {
+                RetroPresets.Apply(value);
+                OnPropertyChanged(nameof(SelectedMSAALevel)); // retro presets also set MSAA
+            }
+        }
+
         public IReadOnlyDictionary<RenderingMode, string> RenderingModes => FastFlagManager.RenderingModes;
 
         public RenderingMode SelectedRenderingMode

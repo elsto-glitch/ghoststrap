@@ -79,6 +79,12 @@
         </ui:CardExpander>
 
         <TextBlock Text="{x:Static resources:Strings.Menu_FastFlags_Presets_Categories_Rendering}" FontSize="16" FontWeight="Medium" Margin="0,16,0,0" />
+        <!-- Ghoststrap retro presets. shortcut: English-only text; move to Strings.resx if Ghoststrap gets translations -->
+        <controls:OptionControl 
+            Header="Retro graphics"
+            Description="Classic: lowest textures, no anti-aliasing, no shadows or grass. Chunky: Classic plus low-detail meshes and a gray sky.">
+                    <ComboBox Margin="5,0,0,0" Padding="10,5,10,5" Width="200" ItemsSource="{Binding RetroLevels, Mode=OneTime}" SelectedItem="{Binding SelectedRetroLevel, Mode=TwoWay}" />
+                </controls:OptionControl>
         <controls:OptionControl 
             Header="{x:Static resources:Strings.Menu_FastFlags_Presets_MSAA_Title}">
                     <ComboBox Margin="5,0,0,0" Padding="10,5,10,5" Width="200" ItemsSource="{Binding MSAALevels.Keys, Mode=OneTime}" Text="{Binding SelectedMSAALevel, Mode=TwoWay}">
