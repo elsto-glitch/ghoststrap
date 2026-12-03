@@ -94,20 +94,48 @@ namespace Bloxstrap
         {
             App.Packs.Load(false);
             App.Packs.Prop.Enabled.Remove(id);
+
+            foreach (var profile in App.Packs.Prop.GameProfiles.Values)
+                profile.Remove(id);
+
             App.Packs.Save();
 
             Directory.Delete(Path.Combine(Folder, id), true);
         }
 
         /// <summary>
-        /// Makes Modifications match the enabled packs. Runs right before the bootstrapper applies modifications.
+        /// Makes Modifications match the enabled packs, or the game's own profile when launching into a game
+        /// that has one. Runs right before the bootstrapper applies modifications.
         /// </summary>
-        public static void Sync()
+        public static async Task SyncAsync(long? placeId)
         {
             const string LOG_IDENT = "PackManager::Sync";
 
             App.Packs.Load(false);
             var state = App.Packs.Prop;
+            var enabled = state.Enabled;
+
+            // only look the game up when there's a profile it could match
+            if (placeId is long id && state.GameProfiles.Any())
+            {
+                long? universeId = null;
+
+                try
+                {
+                    universeId = (await Http.GetJson<UniverseIdResponse>(UrlBuilder.BuildApisUrl("universes", $"v1/places/{id}/universe"))).UniverseId;
+                }
+                catch (Exception ex)
+                {
+                    App.Logger.WriteLine(LOG_IDENT, $"Couldn't look up the game for place {id}, using default packs");
+                    App.Logger.WriteException(LOG_IDENT, ex);
+                }
+
+                if (universeId is long universe && state.GameProfiles.TryGetValue(universe, out var profile))
+                {
+                    App.Logger.WriteLine(LOG_IDENT, $"Using the pack profile for universe {universe}");
+                    enabled = profile;
+                }
+            }
 
             // 1. take back what we applied last time, unless the user has since replaced that file themselves
             foreach (var (relativePath, hash) in state.Applied)
@@ -121,13 +149,13 @@ namespace Bloxstrap
             state.Applied.Clear();
 
             // 2. apply enabled packs in order, so later packs win conflicts
-            foreach (string id in state.Enabled)
+            foreach (string packId in enabled)
             {
-                string packDir = Path.Combine(Folder, id);
+                string packDir = Path.Combine(Folder, packId);
 
                 if (!Directory.Exists(packDir))
                 {
-                    App.Logger.WriteLine(LOG_IDENT, $"Enabled pack '{id}' is missing, skipping");
+                    App.Logger.WriteLine(LOG_IDENT, $"Enabled pack '{packId}' is missing, skipping");
                     continue;
                 }
 
@@ -140,7 +168,7 @@ namespace Bloxstrap
 
                     if (!IsAllowedFile(relativePath))
                     {
-                        App.Logger.WriteLine(LOG_IDENT, $"[{id}] Refusing {relativePath} (only images, sounds, fonts and meshes under content folders are allowed)");
+                        App.Logger.WriteLine(LOG_IDENT, $"[{packId}] Refusing {relativePath} (only images, sounds, fonts and meshes under content folders are allowed)");
                         continue;
                     }
 
@@ -148,7 +176,7 @@ namespace Bloxstrap
 
                     if (File.Exists(dest) && !state.Applied.ContainsKey(relativePath))
                     {
-                        App.Logger.WriteLine(LOG_IDENT, $"[{id}] {relativePath} is already a manual mod, leaving it alone");
+                        App.Logger.WriteLine(LOG_IDENT, $"[{packId}] {relativePath} is already a manual mod, leaving it alone");
                         continue;
                     }
 
@@ -159,7 +187,7 @@ namespace Bloxstrap
             }
 
             App.Packs.Save();
-            App.Logger.WriteLine(LOG_IDENT, $"{state.Enabled.Count} pack(s) enabled, {state.Applied.Count} file(s) applied");
+            App.Logger.WriteLine(LOG_IDENT, $"{enabled.Count} pack(s) enabled, {state.Applied.Count} file(s) applied");
         }
     }
 }

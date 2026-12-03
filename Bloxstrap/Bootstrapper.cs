@@ -313,7 +313,9 @@ namespace Bloxstrap
                 // where we'd need to restore files from a package that isn't present on disk and needs to be redownloaded
                 try
                 {
-                    PackManager.Sync();
+                    // join data isn't parsed until StartRoblox, but parsing is a cheap regex over the launch link
+                    long? placeId = _launchMode == LaunchMode.Player ? new GameJoin().GetJoinDataByLaunchCommand(_launchCommandLine).PlaceId : null;
+                    await PackManager.SyncAsync(placeId);
                 }
                 catch (Exception ex)
                 {

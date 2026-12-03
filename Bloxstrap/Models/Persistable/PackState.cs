@@ -8,6 +8,12 @@ namespace Bloxstrap.Models.Persistable
         public List<string> Enabled { get; set; } = new();
 
         /// <summary>
+        /// Per-game pack lists (universe ID -> enabled pack folder names), used instead of Enabled
+        /// when Roblox is launched into that game
+        /// </summary>
+        public Dictionary<long, List<string>> GameProfiles { get; set; } = new();
+
+        /// <summary>
         /// Files the pack manager last wrote into Modifications (relative path -> MD5),
         /// so it removes only its own files and never a user's hand-placed mod
         /// </summary>

@@ -58,6 +58,18 @@
             <ui:Button Icon="ArrowReset24" Content="Restore original assets" Command="{Binding Packs.RestoreCommand}" />
         </StackPanel>
 
+        <Grid Margin="0,0,0,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Packs for" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <ComboBox Grid.Column="1" ItemsSource="{Binding Packs.Profiles}" SelectedItem="{Binding Packs.SelectedProfile, Mode=TwoWay}" DisplayMemberPath="Name" />
+            <ui:Button Grid.Column="2" Icon="ArrowReset24" Content="Use default packs" Margin="8,0,0,0" Command="{Binding Packs.UseDefaultCommand}" Visibility="{Binding Packs.UseDefaultVisibility}" />
+        </Grid>
+        <TextBlock Text="{Binding Packs.ProfileStatus}" Margin="0,0,0,8" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+
         <TextBlock Text="No packs installed yet." Margin="0,0,0,8" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Visibility="{Binding Packs.EmptyVisibility}" />
 
         <ItemsControl ItemsSource="{Binding Packs.Items}">
