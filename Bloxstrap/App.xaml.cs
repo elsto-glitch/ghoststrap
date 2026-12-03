@@ -61,6 +61,8 @@ namespace Bloxstrap
 
         public static readonly JsonManager<Playtime> Playtime = new();
 
+        public static readonly JsonManager<PackState> Packs = new();
+
         public static readonly RemoteDataManager RemoteData = new();
 
         public static readonly FastFlagManager FastFlags = new();

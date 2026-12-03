@@ -311,6 +311,16 @@ namespace Bloxstrap
 
                 // we require deployment details for applying modifications for a worst case scenario,
                 // where we'd need to restore files from a package that isn't present on disk and needs to be redownloaded
+                try
+                {
+                    PackManager.Sync();
+                }
+                catch (Exception ex)
+                {
+                    // a broken pack must never stop Roblox from launching
+                    App.Logger.WriteException("Bootstrapper::PackSync", ex);
+                }
+
                 allModificationsApplied = await ApplyModifications();
             }
 

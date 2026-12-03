@@ -48,6 +48,33 @@
             </ui:CardAction>
         </Grid>
 
+        <!-- Ghoststrap cosmetic packs. shortcut: English-only text; move to Strings.resx if Ghoststrap gets translations -->
+        <TextBlock Text="Cosmetic packs" FontSize="20" FontWeight="Medium" Margin="0,16,0,0" />
+        <TextBlock Margin="0,4,0,8" Text="Skyboxes, textures, sounds and cursors from pack zips. Changes apply the next time you launch Roblox. Only you see them." FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+            <ui:Button Icon="ArrowImport24" Content="Import pack" Appearance="Primary" Command="{Binding Packs.ImportCommand}" Margin="0,0,8,0" />
+            <ui:Button Icon="FolderOpen24" Content="Open packs folder" Command="{Binding Packs.OpenFolderCommand}" Margin="0,0,8,0" />
+            <ui:Button Icon="ArrowReset24" Content="Restore original assets" Command="{Binding Packs.RestoreCommand}" />
+        </StackPanel>
+
+        <TextBlock Text="No packs installed yet." Margin="0,0,0,8" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Visibility="{Binding Packs.EmptyVisibility}" />
+
+        <ItemsControl ItemsSource="{Binding Packs.Items}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <!-- OptionControl, not ui:CardControl: CardControl is a ButtonBase and swallows clicks on the toggle -->
+                    <controls:OptionControl Margin="0,0,0,8" Header="{Binding Name}" Description="{Binding Details}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:Button Icon="Delete24" Appearance="Transparent" ToolTip="Delete pack" Margin="0,0,8,0"
+                                       Command="{Binding DataContext.Packs.RemoveCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                            <ui:ToggleSwitch IsChecked="{Binding Enabled, Mode=TwoWay}" />
+                        </StackPanel>
+                    </controls:OptionControl>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
         <TextBlock Text="{x:Static resources:Strings.Common_Presets}" FontSize="20" FontWeight="Medium" Margin="0,16,0,0" />
 
         <controls:OptionControl 
