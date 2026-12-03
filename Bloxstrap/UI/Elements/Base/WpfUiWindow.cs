@@ -25,6 +25,8 @@ namespace Bloxstrap.UI.Elements.Base
 
         private readonly IThemeService _themeService = new ThemeService();
 
+        private static readonly Color GhostAccent = Color.FromRgb(0x8E, 0xEB, 0xF5);
+
         public WpfUiWindow()
         {
             ApplyTheme();
@@ -34,13 +36,17 @@ namespace Bloxstrap.UI.Elements.Base
         {
             const int customThemeIndex = 2; // index for CustomTheme merged dictionary
 
-            _themeService.SetTheme(App.Settings.Prop.Theme.GetFinal() == Enums.Theme.Dark ? ThemeType.Dark : ThemeType.Light);
-            _themeService.SetSystemAccent();
+            var themeType = App.Settings.Prop.Theme.GetFinal() == Enums.Theme.Dark ? ThemeType.Dark : ThemeType.Light;
+            _themeService.SetTheme(themeType);
+            Accent.Apply(GhostAccent, themeType); // Ghoststrap's own pale cyan instead of the Windows accent
 
             // there doesn't seem to be a way to query the name for merged dictionaries
             var dict = new ResourceDictionary { Source = new Uri($"pack://application:,,,/UI/Style/{Enum.GetName(App.Settings.Prop.Theme.GetFinal())}.xaml") };
 
-            this.Resources["MainWindowBackgroundBrush"] = new SolidColorBrush(Color.FromArgb(1, 0, 0, 0));
+            // dark: mostly opaque near-black so the ghost look doesn't depend on Mica (which shows the wallpaper on some shells)
+            this.Resources["MainWindowBackgroundBrush"] = themeType == ThemeType.Dark
+                ? new SolidColorBrush(Color.FromArgb(0xF0, 0x0B, 0x0F, 0x13))
+                : new SolidColorBrush(Color.FromArgb(1, 0, 0, 0));
 
             //if (App.Settings.Prop.UseAcrylicBackground && useAcrylic)
             //{
