@@ -17,6 +17,8 @@ namespace Bloxstrap
 
         public readonly DiscordRichPresence? RichPresence;
 
+        public readonly PlaytimeTracker? PlaytimeTracker;
+
         public Watcher()
         {
             const string LOG_IDENT = "Watcher";
@@ -61,6 +63,7 @@ namespace Bloxstrap
             if (App.Settings.Prop.EnableActivityTracking)
             {
                 ActivityWatcher = new(_watcherData.LogFile) { PrivateServer = _watcherData.PrivateServer };
+                PlaytimeTracker = new(ActivityWatcher);
 
                 if (App.Settings.Prop.UseDisableAppPatch)
                 {
